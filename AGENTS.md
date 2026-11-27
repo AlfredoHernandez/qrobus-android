@@ -30,4 +30,4 @@ Ejecuta los comandos desde la raíz del repo. Usa solo emuladores ya instalados;
   - Lentos: `app/build/outputs/androidTest-results/connected/debug/`
 - Para correr una sola clase de tests rápidos, agrega `--tests '<paquete>.<Clase>'` antes de `--rerun`.
 - Los lentos necesitan un emulador encendido, como `Medium_Phone`. Si hay más de un dispositivo, elige uno con `ANDROID_SERIAL=<serial>`.
-- Al terminar, los lentos desinstalan la app del emulador y se pierden sus datos.
+- Al terminar, los lentos desinstalan la app del emulador y se pierden sus datos. Si el emulador ya estaba encendido y tiene la app instalada, pregunta antes de correrlos.
