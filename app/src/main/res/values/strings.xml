@@ -1,3 +1,6 @@
 <resources>
     <string name="app_name">Qrobus MX</string>
+    <string name="map_recenter">Volver al Centro</string>
+    <string name="map_aqueduct">Acueducto</string>
+    <string name="map_compass">Brújula</string>
 </resources>
