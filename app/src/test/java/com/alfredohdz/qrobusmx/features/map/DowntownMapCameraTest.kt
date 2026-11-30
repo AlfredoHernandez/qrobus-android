@@ -11,9 +11,7 @@ class DowntownMapCameraTest {
 
   @Test
   fun `Map camera starts on downtown Queretaro`() {
-    val (sut, _) = makeSUT()
-
-    assertEquals(queretaroDowntown, sut.initialRegion)
+    assertEquals(queretaroDowntown, DowntownMapCamera.initialRegion)
   }
 
   @Test

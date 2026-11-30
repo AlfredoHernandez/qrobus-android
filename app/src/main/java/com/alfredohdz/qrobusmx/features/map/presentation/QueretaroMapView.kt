@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
-import com.alfredohdz.qrobusmx.features.map.presentation.regions.queretaroDowntown
 import com.google.maps.android.compose.ComposeMapColorScheme
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.MapUiSettings
@@ -49,7 +48,7 @@ fun QueretaroMapView(bottomInset: Dp, modifier: Modifier = Modifier) {
       )
     )
     val cameraPositionState = rememberCameraPositionState {
-      position = queretaroDowntown.toCameraPosition(viewport)
+      position = DowntownMapCamera.initialRegion.toCameraPosition(viewport)
     }
     val mapCamera = remember(cameraPositionState) { GoogleMapCamera(cameraPositionState) { viewport } }
     val downtownCamera = remember(mapCamera) { DowntownMapCamera(mapCamera) }

@@ -8,7 +8,9 @@ interface MapCamera {
 }
 
 class DowntownMapCamera(private val camera: MapCamera) {
-  val initialRegion: MapRegion = queretaroDowntown
+  companion object {
+    val initialRegion: MapRegion = queretaroDowntown
+  }
 
   suspend fun recenter() = camera.animateTo(queretaroDowntown)
 
