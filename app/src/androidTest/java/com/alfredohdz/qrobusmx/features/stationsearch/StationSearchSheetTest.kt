@@ -2,6 +2,9 @@ package com.alfredohdz.qrobusmx.features.stationsearch
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.AccessibilityAction
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -13,6 +16,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
@@ -178,6 +182,65 @@ class StationSearchSheetTest {
     assertSearchFieldTop(mediumTop)
     assertMediumContent()
   }
+
+  @Test
+  fun handleExpandAction_fromCollapsed_reachesMediumWithoutStartingSearch() {
+    performHandleAction(SemanticsActions.Expand)
+
+    assertMedium()
+    assertMediumContent()
+    searchField().assertIsNotFocused()
+  }
+
+  @Test
+  fun handleExpandAction_fromMedium_reachesExpandedWithoutStartingSearch() {
+    performHandleAction(SemanticsActions.Expand)
+
+    performHandleAction(SemanticsActions.Expand)
+
+    assertExpanded()
+    assertMediumContent()
+    searchField().assertIsNotFocused()
+  }
+
+  @Test
+  fun handleCollapseAction_fromMedium_returnsToCollapsed() {
+    val collapsedTop = searchFieldTop()
+    swipeSheet(COLLAPSED_TO_MEDIUM_SWIPE)
+    assertMedium()
+
+    performHandleAction(SemanticsActions.Collapse)
+
+    assertCollapsedContent()
+    assertSearchFieldTop(collapsedTop)
+  }
+
+  @Test
+  fun handleActions_matchTheCurrentDetent() {
+    assertHandleActions(canExpand = true, canCollapse = false)
+
+    performHandleAction(SemanticsActions.Expand)
+    assertHandleActions(canExpand = true, canCollapse = true)
+
+    performHandleAction(SemanticsActions.Expand)
+    assertHandleActions(canExpand = false, canCollapse = true)
+  }
+
+  private fun handle() = composeRule.onNodeWithContentDescription("Panel de estaciones")
+
+  private fun performHandleAction(action: SemanticsPropertyKey<AccessibilityAction<() -> Boolean>>) {
+    handle().performSemanticsAction(action)
+    composeRule.waitForIdle()
+  }
+
+  private fun assertHandleActions(canExpand: Boolean, canCollapse: Boolean) {
+    handle()
+      .assert(definedWhen(canExpand, SemanticsActions.Expand))
+      .assert(definedWhen(canCollapse, SemanticsActions.Collapse))
+  }
+
+  private fun definedWhen(isDefined: Boolean, key: SemanticsPropertyKey<*>): SemanticsMatcher =
+    if (isDefined) SemanticsMatcher.keyIsDefined(key) else SemanticsMatcher.keyNotDefined(key)
 
   private fun assertCaughtBetween(upperTop: Float, lowerTop: Float) {
     val top = searchFieldTop()

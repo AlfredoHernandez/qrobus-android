@@ -106,7 +106,10 @@ fun ThreeDetentSheet(
       color = BottomSheetDefaults.ContainerColor,
       shadowElevation = 3.dp,
     ) {
-      Column(content = content)
+      Column {
+        SheetDragHandle(detent, onDetentSettled, Modifier.align(Alignment.CenterHorizontally))
+        content()
+      }
     }
   }
 }

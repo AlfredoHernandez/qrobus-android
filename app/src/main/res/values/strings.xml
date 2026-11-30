@@ -3,6 +3,7 @@
     <string name="map_recenter">Volver al Centro</string>
     <string name="map_aqueduct">Acueducto</string>
     <string name="map_compass">Brújula</string>
+    <string name="sheet_handle">Panel de estaciones</string>
     <string name="search_station">Buscar estación</string>
     <string name="search_cancel">Cancelar</string>
     <string name="profile">Perfil</string>

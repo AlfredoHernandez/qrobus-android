@@ -1,9 +1,6 @@
 package com.alfredohdz.qrobusmx.features.stationsearch.presentation.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -40,40 +37,27 @@ internal fun StationSearchHeader(
   onSearchFieldFocused: () -> Unit,
   onCancel: () -> Unit,
 ) {
-  Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-    DragHandle()
-    Row(
-      modifier = Modifier.padding(start = 16.dp, end = 8.dp),
-      horizontalArrangement = Arrangement.spacedBy(4.dp),
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      SearchField(query, onQueryChange, onSearchFieldFocused, Modifier.weight(1f))
-      if (isSearching) {
-        IconButton(onClick = onCancel) {
-          Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.search_cancel))
-        }
-      } else {
-        IconButton(onClick = {}) {
-          Icon(
-            Icons.Filled.AccountCircle,
-            contentDescription = stringResource(R.string.profile),
-            modifier = Modifier.size(36.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        }
+  Row(
+    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
+    horizontalArrangement = Arrangement.spacedBy(4.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    SearchField(query, onQueryChange, onSearchFieldFocused, Modifier.weight(1f))
+    if (isSearching) {
+      IconButton(onClick = onCancel) {
+        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.search_cancel))
+      }
+    } else {
+      IconButton(onClick = {}) {
+        Icon(
+          Icons.Filled.AccountCircle,
+          contentDescription = stringResource(R.string.profile),
+          modifier = Modifier.size(36.dp),
+          tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
       }
     }
   }
-}
-
-@Composable
-private fun DragHandle() {
-  Box(
-    Modifier
-      .padding(vertical = 10.dp)
-      .size(width = 32.dp, height = 4.dp)
-      .background(MaterialTheme.colorScheme.onSurfaceVariant, CircleShape)
-  )
 }
 
 @Composable
