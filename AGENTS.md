@@ -5,10 +5,20 @@ App de Android con Kotlin y Jetpack Compose.
 ## Mapa
 
 - `app/src/main/java/com/alfredohdz/qrobusmx/`: código de la app. `ui/theme/` tiene el tema.
+  - `MainActivity.kt` y `QrobusApp.kt`: punto de entrada. Crean las dependencias y unen las features.
+  - `features/<feature>/`: una carpeta por función. Usa solo las capas que necesita: `domain/` (modelos e interfaces, sin Compose ni Google Maps), `data/` y `presentation/`. `presentation/` y `data/` dependen de `domain/`, nunca una de la otra. Una feature no usa tipos de otra.
 - `app/src/main/res/`: recursos de Android.
 - `app/src/test/`: tests unitarios con JUnit 4. Corren en la computadora.
 - `app/src/androidTest/`: tests instrumentados. Corren en un emulador.
 - `gradle/libs.versions.toml`: versiones de las dependencias.
+
+## Referencia
+
+La app de iOS (`../qrobus-ios`) es la referencia de la UI y del comportamiento. Úsala solo para leer.
+
+## Google Maps
+
+La app lee la API key de `local.properties` (git lo ignora): `MAPS_API_KEY=<clave>`. Sin la clave, la app compila, pero el mapa se ve vacío. Nunca guardes la clave en git.
 
 ## Project commands
 

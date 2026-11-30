@@ -1,3 +1,16 @@
 <resources>
     <string name="app_name">Qrobus MX</string>
+    <string name="map_recenter">Volver al Centro</string>
+    <string name="map_aqueduct">Acueducto</string>
+    <string name="map_compass">Brújula</string>
+    <string name="sheet_handle">Panel de estaciones</string>
+    <string name="search_station">Buscar estación</string>
+    <string name="search_cancel">Cancelar</string>
+    <string name="profile">Perfil</string>
+    <string name="favorites">Favoritos</string>
+    <string name="shortcut_home">Casa</string>
+    <string name="shortcut_work">Trabajo</string>
+    <string name="shortcut_add">Agregar</string>
+    <string name="stations_nearby">Estaciones cercanas</string>
+    <string name="stations_recent">Recientes</string>
 </resources>
