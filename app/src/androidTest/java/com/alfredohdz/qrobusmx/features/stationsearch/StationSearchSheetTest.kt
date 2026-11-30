@@ -1,6 +1,7 @@
 package com.alfredohdz.qrobusmx.features.stationsearch
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -17,6 +18,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.alfredohdz.qrobusmx.features.stationsearch.data.SampleStationCatalog
 import com.alfredohdz.qrobusmx.features.stationsearch.presentation.StationSearchSheet
@@ -27,11 +29,16 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlin.math.sign
 
 private const val SWIPE_DURATION_MILLIS = 600L
 private const val COLLAPSED_TO_MEDIUM_SWIPE = -0.3f
 private const val EXPANDED_TO_MEDIUM_SWIPE = 0.33f
 private const val POSITION_TOLERANCE_PX = 2f
+private const val MID_ANIMATION_MILLIS = 48L
+private const val HOLD_MILLIS = 500L
+private const val DRAG_CORRECTIONS = 3
+private val HandleCenterAboveField = 12.dp
 
 @RunWith(AndroidJUnit4::class)
 class StationSearchSheetTest {
@@ -137,6 +144,82 @@ class StationSearchSheetTest {
 
     assertCollapsedContent()
     assertSearchFieldTop(collapsedTop)
+  }
+
+  @Test
+  fun dragBackToCollapsedWhileExpandingForSearch_endsTheSearch() {
+    val collapsedTop = searchFieldTop()
+    composeRule.mainClock.autoAdvance = false
+    searchField().performClick()
+    composeRule.mainClock.advanceTimeBy(MID_ANIMATION_MILLIS)
+    assertCaughtBetween(upperTop = rootHeight() * 0.2f, lowerTop = collapsedTop)
+
+    catchSheetAndReleaseAt(collapsedTop)
+    resumeClock()
+
+    assertSearchFieldTop(collapsedTop)
+    assertCollapsedContent()
+    searchField().assertIsNotFocused()
+  }
+
+  @Test
+  fun dragBackToMediumWhileCollapsing_keepsMediumContent() {
+    val collapsedTop = searchFieldTop()
+    swipeSheet(COLLAPSED_TO_MEDIUM_SWIPE)
+    val mediumTop = assertMedium()
+    composeRule.mainClock.autoAdvance = false
+    composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+    composeRule.mainClock.advanceTimeBy(MID_ANIMATION_MILLIS)
+    assertCaughtBetween(upperTop = mediumTop, lowerTop = collapsedTop)
+
+    catchSheetAndReleaseAt(mediumTop)
+    resumeClock()
+
+    assertSearchFieldTop(mediumTop)
+    assertMediumContent()
+  }
+
+  private fun assertCaughtBetween(upperTop: Float, lowerTop: Float) {
+    val top = searchFieldTop()
+    assertTrue(
+      "Sheet was not mid-animation, field top was $top",
+      top > upperTop + POSITION_TOLERANCE_PX && top < lowerTop - POSITION_TOLERANCE_PX,
+    )
+  }
+
+  /**
+   * Grabs the sheet by its handle area while the clock is paused and holds it still before letting
+   * go. The hold proves the running animation was cancelled and removes any fling velocity.
+   */
+  private fun catchSheetAndReleaseAt(targetFieldTop: Float) {
+    val field = searchField().fetchSemanticsNode().boundsInRoot
+    val handleOffset = with(composeRule.density) { HandleCenterAboveField.toPx() }
+    val initialPull = sign(targetFieldTop - field.top) * viewConfigurationSlop() * 2
+    composeRule.onRoot().performTouchInput {
+      down(Offset(field.center.x, field.top - handleOffset))
+      moveBy(Offset(0f, initialPull))
+    }
+    composeRule.mainClock.advanceTimeByFrame()
+    repeat(DRAG_CORRECTIONS) {
+      val remaining = targetFieldTop - searchFieldTop()
+      composeRule.onRoot().performTouchInput { moveBy(Offset(0f, remaining)) }
+      composeRule.mainClock.advanceTimeByFrame()
+    }
+    composeRule.mainClock.advanceTimeBy(HOLD_MILLIS)
+    val heldTop = searchFieldTop()
+    assertEquals("Held sheet", targetFieldTop, heldTop, viewConfigurationSlop() * 2)
+    composeRule.onRoot().performTouchInput {
+      advanceEventTime(HOLD_MILLIS)
+      up()
+    }
+  }
+
+  private fun viewConfigurationSlop(): Float =
+    composeRule.onRoot().fetchSemanticsNode().layoutInfo.viewConfiguration.touchSlop
+
+  private fun resumeClock() {
+    composeRule.mainClock.autoAdvance = true
+    composeRule.waitForIdle()
   }
 
   private fun searchField() = composeRule.onNode(hasSetTextAction())

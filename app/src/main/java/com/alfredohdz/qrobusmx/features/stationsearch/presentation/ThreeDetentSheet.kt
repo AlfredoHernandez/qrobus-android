@@ -30,7 +30,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -40,7 +39,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.flow.drop
 import kotlin.math.roundToInt
 
 private const val SCRIM_ALPHA = 0.32f
@@ -78,16 +76,18 @@ fun ThreeDetentSheet(
         detent,
       )
     }
-    val flingBehavior = AnchoredDraggableDefaults.flingBehavior(draggable)
+    val currentOnDetentSettled by rememberUpdatedState(onDetentSettled)
+    val snapFlingBehavior = AnchoredDraggableDefaults.flingBehavior(draggable)
+    val flingBehavior = remember(draggable, snapFlingBehavior) {
+      SettleReportingFlingBehavior(snapFlingBehavior) {
+        draggable.anchors.closestAnchor(draggable.requireOffset())?.let { currentOnDetentSettled(it) }
+      }
+    }
     val nestedScrollConnection = remember(draggable, flingBehavior) {
       SheetNestedScrollConnection(draggable, flingBehavior)
     }
-    val currentOnDetentSettled by rememberUpdatedState(onDetentSettled)
 
     LaunchedEffect(detent) { draggable.animateTo(detent) }
-    LaunchedEffect(draggable) {
-      snapshotFlow { draggable.settledValue }.drop(1).collect { currentOnDetentSettled(it) }
-    }
 
     Scrim(
       fraction = { anchors.scrimFraction(draggable.requireOffset()) },
