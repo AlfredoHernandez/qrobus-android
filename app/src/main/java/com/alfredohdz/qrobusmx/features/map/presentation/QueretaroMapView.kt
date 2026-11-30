@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -31,7 +33,8 @@ import kotlinx.coroutines.launch
 fun QueretaroMapView(bottomInset: Dp, modifier: Modifier = Modifier) {
   BoxWithConstraints(modifier.fillMaxSize()) {
     val layoutDirection = LocalLayoutDirection.current
-    val safeArea = WindowInsets.safeDrawing.asPaddingValues()
+    // Without the keyboard inset, so the map stays still while the keyboard is open.
+    val safeArea = WindowInsets.systemBars.union(WindowInsets.displayCutout).asPaddingValues()
     val mapPadding = PaddingValues(
       start = safeArea.calculateStartPadding(layoutDirection),
       top = safeArea.calculateTopPadding(),
