@@ -9,7 +9,9 @@ import androidx.compose.ui.graphics.vector.PathBuilder
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
-internal object ScopeIconSpec {
+private const val BezierCircleFactor = 0.55228475f
+
+private object ScopeIconSpec {
   const val viewport = 24f
   const val center = 12f
   const val ringOuterRadius = 7.832f
@@ -17,10 +19,9 @@ internal object ScopeIconSpec {
   const val strokeRadius = 0.588f
   const val tickCapOuter = 9.412f
   const val tickCapInner = 3.866f
-  const val tickCount = 4
 }
 
-internal object CompassIconSpec {
+private object CompassIconSpec {
   const val viewport = 24f
   const val center = 12f
   const val northTip = 3.4f
@@ -86,7 +87,7 @@ private fun buildCompass(): ImageVector {
 }
 
 private fun PathBuilder.circle(cx: Float, cy: Float, radius: Float) {
-  val control = radius * 0.55228475f
+  val control = radius * BezierCircleFactor
   moveTo(cx + radius, cy)
   curveTo(cx + radius, cy + control, cx + control, cy + radius, cx, cy + radius)
   curveTo(cx - control, cy + radius, cx - radius, cy + control, cx - radius, cy)
