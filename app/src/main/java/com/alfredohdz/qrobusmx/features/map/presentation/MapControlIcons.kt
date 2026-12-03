@@ -3,11 +3,11 @@ package com.alfredohdz.qrobusmx.features.map.presentation
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathBuilder
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
-import kotlin.math.hypot
 
 internal object ScopeIconSpec {
   const val viewport = 24f
@@ -51,15 +51,18 @@ private fun buildScope(): ImageVector {
       circle(spec.center, spec.center, spec.ringOuterRadius)
       circle(spec.center, spec.center, spec.ringInnerRadius)
     }
-    path(fill = SolidColor(Color.Black)) {
+    path(
+      stroke = SolidColor(Color.Black),
+      strokeLineWidth = spec.strokeRadius * 2,
+      strokeLineCap = StrokeCap.Round,
+    ) {
       val center = spec.center
       val outer = spec.tickCapOuter
       val inner = spec.tickCapInner
-      val radius = spec.strokeRadius
-      capsule(center, center - outer, center, center - inner, radius)
-      capsule(center, center + inner, center, center + outer, radius)
-      capsule(center - outer, center, center - inner, center, radius)
-      capsule(center + inner, center, center + outer, center, radius)
+      line(center, center - outer, center, center - inner)
+      line(center, center + inner, center, center + outer)
+      line(center - outer, center, center - inner, center)
+      line(center + inner, center, center + outer, center)
     }
   }.build()
 }
@@ -92,25 +95,9 @@ private fun PathBuilder.circle(cx: Float, cy: Float, radius: Float) {
   close()
 }
 
-private fun PathBuilder.capsule(
-  x1: Float,
-  y1: Float,
-  x2: Float,
-  y2: Float,
-  radius: Float,
-) {
-  circle(x1, y1, radius)
-  circle(x2, y2, radius)
-  val dx = x2 - x1
-  val dy = y2 - y1
-  val length = hypot(dx.toDouble(), dy.toDouble()).toFloat()
-  val px = -dy / length * radius
-  val py = dx / length * radius
-  moveTo(x1 + px, y1 + py)
-  lineTo(x2 + px, y2 + py)
-  lineTo(x2 - px, y2 - py)
-  lineTo(x1 - px, y1 - py)
-  close()
+private fun PathBuilder.line(x1: Float, y1: Float, x2: Float, y2: Float) {
+  moveTo(x1, y1)
+  lineTo(x2, y2)
 }
 
 private fun PathBuilder.triangle(tipX: Float, tipY: Float, baseY: Float, halfWidth: Float) {
