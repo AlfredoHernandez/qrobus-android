@@ -10,6 +10,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
@@ -74,6 +75,9 @@ private fun SearchField(
     modifier = modifier.onFocusChanged { if (it.isFocused) onFocused() },
     placeholder = { Text(stringResource(R.string.search_station)) },
     leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+    trailingIcon = if (query.isEmpty()) null else {
+      { ClearQueryButton(onClick = { onQueryChange("") }) }
+    },
     singleLine = true,
     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
     keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
@@ -83,4 +87,11 @@ private fun SearchField(
       unfocusedIndicatorColor = Color.Transparent,
     ),
   )
+}
+
+@Composable
+private fun ClearQueryButton(onClick: () -> Unit) {
+  IconButton(onClick = onClick) {
+    Icon(Icons.Filled.Cancel, contentDescription = stringResource(R.string.search_clear))
+  }
 }

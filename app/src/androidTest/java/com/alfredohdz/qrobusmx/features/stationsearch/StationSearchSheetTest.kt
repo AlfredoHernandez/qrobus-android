@@ -88,6 +88,31 @@ class StationSearchSheetTest {
   }
 
   @Test
+  fun clearButton_existsOnlyWhileTheQueryIsNotEmpty() {
+    beginSearch()
+    clearButton().assertDoesNotExist()
+
+    searchField().performTextInput("Alameda centro")
+    clearButton().assertIsDisplayed()
+
+    clearQuery()
+    clearButton().assertDoesNotExist()
+  }
+
+  @Test
+  fun clearButton_emptiesTheQueryAndKeepsSearching() {
+    beginSearch()
+    searchField().performTextInput("Alameda centro")
+
+    clearQuery()
+
+    assertQuery("")
+    assertSearchingContent()
+    assertExpanded()
+    searchField().assertIsFocused()
+  }
+
+  @Test
   fun cancel_afterSearchingFromCollapsed_returnsToHiddenContent() {
     val collapsedTop = searchFieldTop()
     beginSearch()
@@ -289,6 +314,13 @@ class StationSearchSheetTest {
 
   private fun beginSearch() {
     searchField().performClick()
+    composeRule.waitForIdle()
+  }
+
+  private fun clearButton() = composeRule.onNodeWithContentDescription("Borrar búsqueda")
+
+  private fun clearQuery() {
+    clearButton().performClick()
     composeRule.waitForIdle()
   }
 

@@ -6,6 +6,7 @@
     <string name="sheet_handle">Panel de estaciones</string>
     <string name="search_station">Buscar estación</string>
     <string name="search_cancel">Cancelar</string>
+    <string name="search_clear">Borrar búsqueda</string>
     <string name="profile">Perfil</string>
     <string name="favorites">Favoritos</string>
     <string name="shortcut_home">Casa</string>
