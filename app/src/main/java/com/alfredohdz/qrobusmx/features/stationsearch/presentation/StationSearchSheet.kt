@@ -27,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.alfredohdz.qrobusmx.R
+import com.alfredohdz.qrobusmx.features.stationsearch.domain.Station
 import com.alfredohdz.qrobusmx.features.stationsearch.domain.StationCatalog
 import com.alfredohdz.qrobusmx.features.stationsearch.domain.StationSearch
 import com.alfredohdz.qrobusmx.features.stationsearch.presentation.components.StationListSection
@@ -66,12 +67,22 @@ fun StationSearchSheet(catalog: StationCatalog, search: StationSearch, modifier:
       onSearchFieldFocused = { state = state.beginSearch() },
       onCancel = { state = state.cancelSearch() },
     )
-    StationSearchContent(catalog = catalog, search = search, state = state)
+    StationSearchContent(
+      catalog = catalog,
+      search = search,
+      state = state,
+      onStationClick = { state = state.onStationSelected(it) },
+    )
   }
 }
 
 @Composable
-private fun StationSearchContent(catalog: StationCatalog, search: StationSearch, state: StationSearchSheetState) {
+private fun StationSearchContent(
+  catalog: StationCatalog,
+  search: StationSearch,
+  state: StationSearchSheetState,
+  onStationClick: (Station) -> Unit,
+) {
   val isHidden = state.detent == SheetDetent.Collapsed
   val alpha by animateFloatAsState(if (isHidden) 0f else 1f, label = "contentAlpha")
 
@@ -88,10 +99,10 @@ private fun StationSearchContent(catalog: StationCatalog, search: StationSearch,
     if (state.isSearching) {
       val title = if (state.query.isBlank()) R.string.stations_recent else R.string.search_results
       val stations = remember(search, state.query) { search.results(state.query) }
-      StationListSection(stringResource(title), stations)
+      StationListSection(stringResource(title), stations, onStationClick)
     } else {
       StationShortcutsSection()
-      StationListSection(stringResource(R.string.stations_nearby), catalog.nearbyStations())
+      StationListSection(stringResource(R.string.stations_nearby), catalog.nearbyStations(), onStationClick)
     }
   }
 }

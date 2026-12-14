@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.alfredohdz.qrobusmx.features.stationsearch.domain.Station
 
 @Composable
-internal fun StationListSection(title: String, stations: List<Station>) {
+internal fun StationListSection(title: String, stations: List<Station>, onStationClick: (Station) -> Unit) {
   Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
     SectionTitle(title)
     Card(
@@ -36,20 +36,20 @@ internal fun StationListSection(title: String, stations: List<Station>) {
     ) {
       stations.forEachIndexed { index, station ->
         if (index > 0) HorizontalDivider(Modifier.padding(start = 72.dp))
-        StationRow(station)
+        StationRow(station, onClick = { onStationClick(station) })
       }
     }
   }
 }
 
 @Composable
-private fun StationRow(station: Station) {
+private fun StationRow(station: Station, onClick: () -> Unit) {
   ListItem(
     headlineContent = { Text(station.name) },
     supportingContent = { Text(station.detail) },
     leadingContent = { StationIcon() },
     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-    modifier = Modifier.clickable(role = Role.Button) {},
+    modifier = Modifier.clickable(role = Role.Button, onClick = onClick),
   )
 }
 

@@ -151,6 +151,20 @@ class StationSearchSheetTest {
   }
 
   @Test
+  fun stationTapWhileSearching_endsTheSearchAndClearsQueryAndFocusAtMedium() {
+    beginSearch()
+    searchField().performTextInput("Plaza")
+
+    composeRule.onNodeWithText("Plaza de Armas").performClick()
+    composeRule.waitForIdle()
+
+    assertQuery("")
+    searchField().assertIsNotFocused()
+    assertMedium()
+    assertMediumContent()
+  }
+
+  @Test
   fun dragDownWhileSearching_endsTheSearchAndClearsQueryAndFocus() {
     beginSearch()
     searchField().performTextInput("any query")

@@ -1,9 +1,11 @@
 package com.alfredohdz.qrobusmx.features.stationsearch
 
+import com.alfredohdz.qrobusmx.features.stationsearch.domain.Station
 import com.alfredohdz.qrobusmx.features.stationsearch.presentation.SheetDetent
 import com.alfredohdz.qrobusmx.features.stationsearch.presentation.StationSearchSheetState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -149,9 +151,57 @@ class StationSearchSheetStateTest {
     assertEquals(initial.copy(query = "any query"), sut)
   }
 
+  @Test
+  fun `Sheet starts without a selected station`() {
+    val sut = StationSearchSheetState()
+
+    assertNull(sut.selectedStationId)
+  }
+
+  @Test
+  fun `Station selection stores its id as the selected station`() {
+    val sut = makeSUT(SheetDetent.Medium).onStationSelected(anyStation(id = "station-1"))
+
+    assertEquals("station-1", sut.selectedStationId)
+  }
+
+  @Test
+  fun `Station selection while searching ends the search and clears the query`() {
+    val sut = makeSearchingSUT(query = "any query").onStationSelected(anyStation())
+
+    assertFalse(sut.isSearching)
+    assertEquals("", sut.query)
+  }
+
+  @Test
+  fun `Station selection while searching moves the sheet to the medium detent`() {
+    val sut = makeSearchingSUT().onStationSelected(anyStation())
+
+    assertEquals(SheetDetent.Medium, sut.detent)
+  }
+
+  @Test
+  fun `Station selection from the expanded detent without a search moves the sheet to the medium detent`() {
+    val sut = makeSUT(SheetDetent.Expanded).onStationSelected(anyStation())
+
+    assertEquals(SheetDetent.Medium, sut.detent)
+  }
+
+  @Test
+  fun `Station selection replaces the previously selected station`() {
+    val sut = makeSUT(SheetDetent.Medium)
+      .onStationSelected(anyStation(id = "station-1"))
+      .onStationSelected(anyStation(id = "station-2"))
+
+    assertEquals("station-2", sut.selectedStationId)
+  }
+
   private fun makeSUT(detent: SheetDetent): StationSearchSheetState =
     StationSearchSheetState(detent = detent)
 
   private fun makeSearchingSUT(query: String = ""): StationSearchSheetState =
     StationSearchSheetState().beginSearch().onQueryChanged(query)
+
+  private fun anyStation(id: String = "any-id"): Station =
+    Station(id = id, name = "any name", detail = "any detail")
 }

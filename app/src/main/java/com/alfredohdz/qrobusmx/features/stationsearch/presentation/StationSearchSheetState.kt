@@ -1,5 +1,7 @@
 package com.alfredohdz.qrobusmx.features.stationsearch.presentation
 
+import com.alfredohdz.qrobusmx.features.stationsearch.domain.Station
+
 enum class SheetDetent { Collapsed, Medium, Expanded }
 
 data class StationSearchSheetState(
@@ -7,6 +9,7 @@ data class StationSearchSheetState(
   val query: String = "",
   val isSearching: Boolean = false,
   val detentBeforeSearch: SheetDetent = SheetDetent.Collapsed,
+  val selectedStationId: String? = null,
 ) {
   fun beginSearch(): StationSearchSheetState = copy(
     detent = SheetDetent.Expanded,
@@ -23,6 +26,9 @@ data class StationSearchSheetState(
   }
 
   fun onQueryChanged(query: String): StationSearchSheetState = copy(query = query)
+
+  fun onStationSelected(station: Station): StationSearchSheetState =
+    endSearch().copy(detent = SheetDetent.Medium, selectedStationId = station.id)
 
   private fun endSearch() = copy(isSearching = false, query = "")
 }
