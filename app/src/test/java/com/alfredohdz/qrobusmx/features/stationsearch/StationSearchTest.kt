@@ -67,6 +67,15 @@ class StationSearchTest {
   }
 
   @Test
+  fun `Results matches the query in the middle of the name`() {
+    val sut = makeSUT(nearby = listOf(station("1", "Plaza de Armas")))
+
+    val names = sut.results("armas").map { it.name }
+
+    assertEquals(listOf("Plaza de Armas"), names)
+  }
+
+  @Test
   fun `Results ignores case when matching`() {
     val sut = makeSUT(nearby = listOf(station("1", "Plaza de Armas")))
 
