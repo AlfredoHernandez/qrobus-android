@@ -14,4 +14,5 @@
     <string name="shortcut_add">Agregar</string>
     <string name="stations_nearby">Estaciones cercanas</string>
     <string name="stations_recent">Recientes</string>
+    <string name="search_results">Resultados</string>
 </resources>
