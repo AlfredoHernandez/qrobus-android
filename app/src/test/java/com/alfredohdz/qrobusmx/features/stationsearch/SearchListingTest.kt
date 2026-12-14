@@ -37,6 +37,18 @@ class SearchListingTest {
   }
 
   @Test
+  fun `Listing delivers the recent stations on query with only accent marks`() {
+    val sut = makeSUT(
+      nearby = listOf(station("1", "Alameda")),
+      recent = listOf(station("2", "Acueducto")),
+    )
+
+    val listing = sut.listing("\u0301")
+
+    assertEquals(SearchListing.Recent(listOf(station("2", "Acueducto"))), listing)
+  }
+
+  @Test
   fun `Listing delivers the matching stations on query with matches`() {
     val sut = makeSUT(
       nearby = listOf(station("1", "Alameda"), station("2", "Plaza de Armas")),

@@ -12,7 +12,7 @@ sealed interface SearchListing {
 fun StationSearch.listing(query: String): SearchListing {
   val stations = results(query)
   return when {
-    query.isBlank() -> SearchListing.Recent(stations)
+    isEmptyQuery(query) -> SearchListing.Recent(stations)
     stations.isEmpty() -> SearchListing.NoMatches
     else -> SearchListing.Matches(stations)
   }
