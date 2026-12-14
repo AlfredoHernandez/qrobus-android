@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -86,7 +87,8 @@ private fun StationSearchContent(catalog: StationCatalog, search: StationSearch,
   ) {
     if (state.isSearching) {
       val title = if (state.query.isBlank()) R.string.stations_recent else R.string.search_results
-      StationListSection(stringResource(title), search.results(state.query))
+      val stations = remember(search, state.query) { search.results(state.query) }
+      StationListSection(stringResource(title), stations)
     } else {
       StationShortcutsSection()
       StationListSection(stringResource(R.string.stations_nearby), catalog.nearbyStations())
