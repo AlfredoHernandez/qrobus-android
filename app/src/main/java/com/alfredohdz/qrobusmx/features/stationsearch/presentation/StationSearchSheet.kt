@@ -26,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.alfredohdz.qrobusmx.R
+import com.alfredohdz.qrobusmx.features.stationsearch.domain.Station
 import com.alfredohdz.qrobusmx.features.stationsearch.domain.StationCatalog
 import com.alfredohdz.qrobusmx.features.stationsearch.presentation.components.StationListSection
 import com.alfredohdz.qrobusmx.features.stationsearch.presentation.components.StationSearchHeader
@@ -64,12 +65,20 @@ fun StationSearchSheet(catalog: StationCatalog, modifier: Modifier = Modifier) {
       onSearchFieldFocused = { state = state.beginSearch() },
       onCancel = { state = state.cancelSearch() },
     )
-    StationSearchContent(catalog = catalog, state = state)
+    StationSearchContent(
+      catalog = catalog,
+      state = state,
+      onStationClick = { state = state.onStationSelected(it) },
+    )
   }
 }
 
 @Composable
-private fun StationSearchContent(catalog: StationCatalog, state: StationSearchSheetState) {
+private fun StationSearchContent(
+  catalog: StationCatalog,
+  state: StationSearchSheetState,
+  onStationClick: (Station) -> Unit,
+) {
   val isHidden = state.detent == SheetDetent.Collapsed
   val alpha by animateFloatAsState(if (isHidden) 0f else 1f, label = "contentAlpha")
 
@@ -84,10 +93,10 @@ private fun StationSearchContent(catalog: StationCatalog, state: StationSearchSh
     verticalArrangement = Arrangement.spacedBy(24.dp),
   ) {
     if (state.isSearching) {
-      StationListSection(stringResource(R.string.stations_recent), catalog.recentStations())
+      StationListSection(stringResource(R.string.stations_recent), catalog.recentStations(), onStationClick)
     } else {
       StationShortcutsSection()
-      StationListSection(stringResource(R.string.stations_nearby), catalog.nearbyStations())
+      StationListSection(stringResource(R.string.stations_nearby), catalog.nearbyStations(), onStationClick)
     }
   }
 }
