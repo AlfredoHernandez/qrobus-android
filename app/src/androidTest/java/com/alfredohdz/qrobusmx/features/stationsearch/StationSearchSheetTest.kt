@@ -25,6 +25,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.alfredohdz.qrobusmx.features.stationsearch.data.SampleStationCatalog
+import com.alfredohdz.qrobusmx.features.stationsearch.domain.StationSearch
 import com.alfredohdz.qrobusmx.features.stationsearch.presentation.StationSearchSheet
 import com.alfredohdz.qrobusmx.ui.theme.QrobusMXTheme
 import org.junit.Assert.assertEquals
@@ -54,7 +55,8 @@ class StationSearchSheetTest {
   fun setUp() {
     composeRule.setContent {
       QrobusMXTheme {
-        StationSearchSheet(catalog = SampleStationCatalog())
+        val catalog = SampleStationCatalog()
+        StationSearchSheet(catalog = catalog, search = StationSearch(catalog))
       }
     }
     composeRule.waitForIdle()
@@ -85,6 +87,18 @@ class StationSearchSheetTest {
 
     assertQuery("")
     searchField().assertIsNotFocused()
+  }
+
+  @Test
+  fun typingAQuery_showsOnlyTheMatchingStations() {
+    beginSearch()
+
+    searchField().performTextInput("plaza")
+
+    composeRule.onNodeWithText("Resultados").assertIsDisplayed()
+    composeRule.onNodeWithText("Plaza de Armas").assertIsDisplayed()
+    composeRule.onNodeWithText("Cerro de las Campanas").assertDoesNotExist()
+    composeRule.onNodeWithText("Recientes").assertDoesNotExist()
   }
 
   @Test

@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -28,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.alfredohdz.qrobusmx.R
 import com.alfredohdz.qrobusmx.features.stationsearch.domain.Station
 import com.alfredohdz.qrobusmx.features.stationsearch.domain.StationCatalog
+import com.alfredohdz.qrobusmx.features.stationsearch.domain.StationSearch
 import com.alfredohdz.qrobusmx.features.stationsearch.presentation.components.StationListSection
 import com.alfredohdz.qrobusmx.features.stationsearch.presentation.components.StationSearchHeader
 import com.alfredohdz.qrobusmx.features.stationsearch.presentation.components.StationShortcutsSection
@@ -35,7 +37,7 @@ import com.alfredohdz.qrobusmx.features.stationsearch.presentation.components.St
 val StationSearchSheetCollapsedHeight = 80.dp
 
 @Composable
-fun StationSearchSheet(catalog: StationCatalog, modifier: Modifier = Modifier) {
+fun StationSearchSheet(catalog: StationCatalog, search: StationSearch, modifier: Modifier = Modifier) {
   var state by rememberSaveable(stateSaver = StationSearchSheetStateSaver) {
     mutableStateOf(StationSearchSheetState())
   }
@@ -67,6 +69,7 @@ fun StationSearchSheet(catalog: StationCatalog, modifier: Modifier = Modifier) {
     )
     StationSearchContent(
       catalog = catalog,
+      search = search,
       state = state,
       onStationClick = { state = state.onStationSelected(it) },
     )
@@ -76,6 +79,7 @@ fun StationSearchSheet(catalog: StationCatalog, modifier: Modifier = Modifier) {
 @Composable
 private fun StationSearchContent(
   catalog: StationCatalog,
+  search: StationSearch,
   state: StationSearchSheetState,
   onStationClick: (Station) -> Unit,
 ) {
@@ -93,7 +97,9 @@ private fun StationSearchContent(
     verticalArrangement = Arrangement.spacedBy(24.dp),
   ) {
     if (state.isSearching) {
-      StationListSection(stringResource(R.string.stations_recent), catalog.recentStations(), onStationClick)
+      val title = if (state.query.isBlank()) R.string.stations_recent else R.string.search_results
+      val stations = remember(search, state.query) { search.results(state.query) }
+      StationListSection(stringResource(title), stations, onStationClick)
     } else {
       StationShortcutsSection()
       StationListSection(stringResource(R.string.stations_nearby), catalog.nearbyStations(), onStationClick)
