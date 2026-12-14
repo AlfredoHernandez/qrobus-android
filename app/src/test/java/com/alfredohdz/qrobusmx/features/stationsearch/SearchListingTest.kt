@@ -1,7 +1,6 @@
 package com.alfredohdz.qrobusmx.features.stationsearch
 
 import com.alfredohdz.qrobusmx.features.stationsearch.domain.Station
-import com.alfredohdz.qrobusmx.features.stationsearch.domain.StationCatalog
 import com.alfredohdz.qrobusmx.features.stationsearch.domain.StationSearch
 import com.alfredohdz.qrobusmx.features.stationsearch.presentation.SearchListing
 import com.alfredohdz.qrobusmx.features.stationsearch.presentation.listing
@@ -68,12 +67,4 @@ class SearchListingTest {
 
   private fun station(id: String, name: String): Station =
     Station(id = id, name = name, detail = "Estación de ejemplo")
-
-  private class StationCatalogStub(
-    private val nearby: List<Station>,
-    private val recent: List<Station>,
-  ) : StationCatalog {
-    override fun nearbyStations(): List<Station> = nearby
-    override fun recentStations(): List<Station> = recent
-  }
 }
