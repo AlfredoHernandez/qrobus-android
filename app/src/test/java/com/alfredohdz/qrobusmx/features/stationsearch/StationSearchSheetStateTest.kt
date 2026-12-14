@@ -181,8 +181,8 @@ class StationSearchSheetStateTest {
   }
 
   @Test
-  fun `Station selection on the nearby list moves the sheet to the medium detent`() {
-    val sut = makeSUT(SheetDetent.Medium).onStationSelected(anyStation())
+  fun `Station selection from the expanded detent without a search moves the sheet to the medium detent`() {
+    val sut = makeSUT(SheetDetent.Expanded).onStationSelected(anyStation())
 
     assertEquals(SheetDetent.Medium, sut.detent)
   }

@@ -27,13 +27,16 @@ class StationSearchSheetStateSaverTest {
   @Test
   fun `Saver restores the selected station id`() {
     val state = StationSearchSheetState(
-      detent = SheetDetent.Medium,
+      detent = SheetDetent.Expanded,
+      query = "any query",
+      isSearching = true,
+      detentBeforeSearch = SheetDetent.Medium,
       selectedStationId = "any-station-id",
     )
 
     val restored = saveAndRestore(state)
 
-    assertEquals("any-station-id", restored?.selectedStationId)
+    assertEquals(state, restored)
   }
 
   private fun saveAndRestore(state: StationSearchSheetState): StationSearchSheetState? {

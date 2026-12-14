@@ -137,8 +137,9 @@ class StationSearchSheetTest {
   }
 
   @Test
-  fun stationTapWhileSearching_endsTheSearchAtMedium() {
+  fun stationTapWhileSearching_endsTheSearchAndClearsQueryAndFocusAtMedium() {
     beginSearch()
+    searchField().performTextInput("any query")
 
     composeRule.onNodeWithText("Cerro de las Campanas").performClick()
     composeRule.waitForIdle()
