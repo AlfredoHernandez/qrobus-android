@@ -30,6 +30,7 @@ import com.alfredohdz.qrobusmx.R
 import com.alfredohdz.qrobusmx.features.stationsearch.domain.Station
 import com.alfredohdz.qrobusmx.features.stationsearch.domain.StationCatalog
 import com.alfredohdz.qrobusmx.features.stationsearch.domain.StationSearch
+import com.alfredohdz.qrobusmx.features.stationsearch.presentation.components.NoResultsSection
 import com.alfredohdz.qrobusmx.features.stationsearch.presentation.components.StationListSection
 import com.alfredohdz.qrobusmx.features.stationsearch.presentation.components.StationSearchHeader
 import com.alfredohdz.qrobusmx.features.stationsearch.presentation.components.StationShortcutsSection
@@ -97,9 +98,13 @@ private fun StationSearchContent(
     verticalArrangement = Arrangement.spacedBy(24.dp),
   ) {
     if (state.isSearching) {
-      val title = if (state.query.isBlank()) R.string.stations_recent else R.string.search_results
-      val stations = remember(search, state.query) { search.results(state.query) }
-      StationListSection(stringResource(title), stations, onStationClick)
+      when (val listing = remember(search, state.query) { search.listing(state.query) }) {
+        is SearchListing.Recent ->
+          StationListSection(stringResource(R.string.stations_recent), listing.stations, onStationClick)
+        is SearchListing.Matches ->
+          StationListSection(stringResource(R.string.search_results), listing.stations, onStationClick)
+        SearchListing.NoMatches -> NoResultsSection(stringResource(R.string.search_results))
+      }
     } else {
       StationShortcutsSection()
       StationListSection(stringResource(R.string.stations_nearby), catalog.nearbyStations(), onStationClick)

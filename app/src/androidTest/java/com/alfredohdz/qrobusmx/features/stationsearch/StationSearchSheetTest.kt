@@ -24,6 +24,7 @@ import androidx.compose.ui.test.swipe
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.alfredohdz.qrobusmx.R
 import com.alfredohdz.qrobusmx.features.stationsearch.data.SampleStationCatalog
 import com.alfredohdz.qrobusmx.features.stationsearch.domain.StationSearch
 import com.alfredohdz.qrobusmx.features.stationsearch.presentation.StationSearchSheet
@@ -99,6 +100,18 @@ class StationSearchSheetTest {
     composeRule.onNodeWithText("Plaza de Armas").assertIsDisplayed()
     composeRule.onNodeWithText("Cerro de las Campanas").assertDoesNotExist()
     composeRule.onNodeWithText("Recientes").assertDoesNotExist()
+  }
+
+  @Test
+  fun typingAQueryWithNoMatch_showsTheNoResultsMessageAndNoStations() {
+    beginSearch()
+
+    searchField().performTextInput("zzz")
+
+    composeRule.onNodeWithText("Resultados").assertIsDisplayed()
+    composeRule.onNodeWithText(composeRule.activity.getString(R.string.search_no_results)).assertIsDisplayed()
+    composeRule.onNodeWithText("Recientes").assertDoesNotExist()
+    composeRule.onNodeWithText("Estación de ejemplo").assertDoesNotExist()
   }
 
   @Test

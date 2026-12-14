@@ -1,7 +1,6 @@
 package com.alfredohdz.qrobusmx.features.stationsearch
 
 import com.alfredohdz.qrobusmx.features.stationsearch.domain.Station
-import com.alfredohdz.qrobusmx.features.stationsearch.domain.StationCatalog
 import com.alfredohdz.qrobusmx.features.stationsearch.domain.StationSearch
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -130,12 +129,4 @@ class StationSearchTest {
 
   private fun station(id: String, name: String): Station =
     Station(id = id, name = name, detail = "Estación de ejemplo")
-
-  private class StationCatalogStub(
-    private val nearby: List<Station>,
-    private val recent: List<Station>,
-  ) : StationCatalog {
-    override fun nearbyStations(): List<Station> = nearby
-    override fun recentStations(): List<Station> = recent
-  }
 }

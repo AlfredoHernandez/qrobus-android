@@ -15,4 +15,5 @@
     <string name="stations_nearby">Estaciones cercanas</string>
     <string name="stations_recent">Recientes</string>
     <string name="search_results">Resultados</string>
+    <string name="search_no_results">No hay estaciones que coincidan con tu búsqueda</string>
 </resources>
