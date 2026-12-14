@@ -153,9 +153,9 @@ class StationSearchSheetTest {
   @Test
   fun stationTapWhileSearching_endsTheSearchAndClearsQueryAndFocusAtMedium() {
     beginSearch()
-    searchField().performTextInput("Cerro")
+    searchField().performTextInput("Plaza")
 
-    composeRule.onNodeWithText("Cerro de las Campanas").performClick()
+    composeRule.onNodeWithText("Plaza de Armas").performClick()
     composeRule.waitForIdle()
 
     assertQuery("")
