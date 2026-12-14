@@ -30,7 +30,7 @@ Ejecuta los comandos desde la raíz del repo. Usa solo emuladores ya instalados;
 - Slow tests: `./gradlew :app:connectedDebugAndroidTest`
 - Format: none
 - Tickets: none
-- CI: none
+- CI: github-actions
 
 ### Tests
 
